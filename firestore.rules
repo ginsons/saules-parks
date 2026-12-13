@@ -1,0 +1,235 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'ginsons767@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isSignedIn() && request.auth.token.email_verified == true && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+          'refNumber', 'trackId', 'trackTitle', 'scopes', 'clientType',
+          'gridCapacity', 'mountType', 'hasTechConditions', 'location',
+          'name', 'phone', 'email', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'refNumber', 'trackId', 'trackTitle', 'scopes', 'clientType',
+          'gridCapacity', 'mountType', 'hasTechConditions', 'location',
+          'name', 'company', 'phone', 'email', 'notes', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.refNumber is string && data.refNumber.size() >= 4 && data.refNumber.size() <= 32 && data.refNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.trackId in ['private-solar', 'off-grid', 'powerbank-install', 'commercial-solar', 'bess-balancing', 'solar-park', 'hardware-delivery'] &&
+        data.trackTitle is string && data.trackTitle.size() >= 2 && data.trackTitle.size() <= 140 &&
+        data.scopes is list && data.scopes.size() >= 1 && data.scopes.size() <= 10 && data.scopes[0] is string && data.scopes[0].size() <= 200 &&
+        data.clientType in ['private', 'business'] &&
+        data.gridCapacity is string && data.gridCapacity.size() >= 2 && data.gridCapacity.size() <= 120 &&
+        data.mountType is string && data.mountType.size() >= 2 && data.mountType.size() <= 120 &&
+        data.hasTechConditions in ['no', 'yes', 'unsure'] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 200 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        (!('company' in data) || (data.company is string && data.company.size() <= 140)) &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 140 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1500)) &&
+        data.status in ['new', 'in_review', 'completed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'customerName', 'phone', 'email', 'address',
+          'paymentMethod', 'items', 'subtotalEur', 'shippingEur',
+          'totalEur', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderNumber', 'customerName', 'phone', 'email', 'address',
+          'postalCode', 'paymentMethod', 'items', 'subtotalEur', 'shippingEur',
+          'totalEur', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32 && data.orderNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 140 &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 140 &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 240 &&
+        (!('postalCode' in data) || (data.postalCode is string && data.postalCode.size() <= 24)) &&
+        data.paymentMethod in ['invoice', 'card', 'cod'] &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 30 && data.items[0] is map &&
+        data.subtotalEur is number && data.subtotalEur >= 0 &&
+        data.shippingEur is number && data.shippingEur >= 0 &&
+        data.totalEur is number && data.totalEur > 0 &&
+        data.status in ['new', 'processing', 'shipped', 'completed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStoreProduct(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'categoryLabel', 'wholesalePriceEur',
+          'markupPercent', 'priceEur', 'unitLabel', 'deliveryDays',
+          'powerSpec', 'warranty', 'shortDesc', 'fullDesc', 'specs',
+          'imageKey', 'stockNote', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'category', 'categoryLabel', 'manufacturer',
+          'wholesalePriceEur', 'markupPercent', 'priceEur', 'unitLabel',
+          'deliveryDays', 'powerSpec', 'warranty', 'shortDesc', 'fullDesc',
+          'specs', 'imageKey', 'stockNote', 'sourceUrl', 'sku', 'imageUrl',
+          'stockQty', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 2 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+        data.category in ['panels', 'inverters', 'mounting', 'powerbanks', 'batteries', 'kits'] &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 80 &&
+        (!('manufacturer' in data) || (data.manufacturer is string && data.manufacturer.size() <= 80)) &&
+        data.wholesalePriceEur is number && data.wholesalePriceEur >= 0 &&
+        data.markupPercent is number && data.markupPercent >= 0 && data.markupPercent <= 500 &&
+        data.priceEur is number && data.priceEur > 0 &&
+        data.unitLabel is string && data.unitLabel.size() >= 2 && data.unitLabel.size() <= 80 &&
+        data.deliveryDays is string && data.deliveryDays.size() >= 2 && data.deliveryDays.size() <= 80 &&
+        data.powerSpec is string && data.powerSpec.size() >= 2 && data.powerSpec.size() <= 140 &&
+        data.warranty is string && data.warranty.size() >= 2 && data.warranty.size() <= 140 &&
+        data.shortDesc is string && data.shortDesc.size() >= 4 && data.shortDesc.size() <= 400 &&
+        data.fullDesc is string && data.fullDesc.size() >= 4 && data.fullDesc.size() <= 2000 &&
+        data.specs is list && data.specs.size() >= 1 && data.specs.size() <= 12 && data.specs[0] is map &&
+        data.imageKey in ['panel', 'inverter', 'mounting', 'powerbank', 'bess', 'residential_kit', 'commercial_kit'] &&
+        data.stockNote is string && data.stockNote.size() >= 2 && data.stockNote.size() <= 80 &&
+        (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 400)) &&
+        (!('sku' in data) || (data.sku is string && data.sku.size() <= 80)) &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500)) &&
+        (!('stockQty' in data) || (data.stockQty is number && data.stockQty >= 0)) &&
+        data.published is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicSettings(data) {
+      return data.keys().hasAll(['hideDemoCatalog', 'updatedAt']) &&
+        data.keys().hasOnly(['hideDemoCatalog', 'updatedAt']) &&
+        data.hideDemoCatalog is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWholesaleSettings(data) {
+      return data.keys().hasAll(['updatedAt']) &&
+        data.keys().hasOnly([
+          'feedUrl', 'feedFormat', 'markupPercent', 'authHeaderName',
+          'lastSyncAt', 'lastSyncedCount', 'updatedAt'
+        ]) &&
+        (!('feedUrl' in data) || (data.feedUrl is string && data.feedUrl.size() <= 500)) &&
+        (!('feedFormat' in data) || (data.feedFormat in ['auto', 'csv', 'json', 'xml'])) &&
+        (!('markupPercent' in data) || (data.markupPercent is number && data.markupPercent >= 0 && data.markupPercent <= 500)) &&
+        (!('authHeaderName' in data) || (data.authHeaderName is string && data.authHeaderName.size() <= 80)) &&
+        (!('lastSyncAt' in data) || (data.lastSyncAt is string && data.lastSyncAt.size() <= 64)) &&
+        (!('lastSyncedCount' in data) || (data.lastSyncedCount is number && data.lastSyncedCount >= 0)) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(applicationId) &&
+        isValidApplication(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(applicationId) &&
+        isAdmin() &&
+        isValidApplication(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId) &&
+        isAdmin() &&
+        isValidOrder(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isBootstrappedAdmin();
+      allow create: if isValidId(productId) &&
+        isAdmin() &&
+        isValidStoreProduct(incoming()) &&
+        incoming().id == productId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) &&
+        isAdmin() &&
+        isValidStoreProduct(incoming()) &&
+        incoming().id == productId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'categoryLabel', 'manufacturer',
+          'wholesalePriceEur', 'markupPercent', 'priceEur', 'unitLabel',
+          'deliveryDays', 'powerSpec', 'warranty', 'shortDesc', 'fullDesc',
+          'specs', 'imageKey', 'stockNote', 'sourceUrl', 'sku', 'imageUrl',
+          'stockQty', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(settingId) && isAdmin() &&
+        incoming().updatedAt == request.time &&
+        ((settingId == 'public' && isValidPublicSettings(incoming())) ||
+         (settingId == 'wholesale_sync' && isValidWholesaleSettings(incoming())));
+      allow update: if isValidId(settingId) && isAdmin() &&
+        incoming().updatedAt == request.time &&
+        ((settingId == 'public' && isValidPublicSettings(incoming())) ||
+         (settingId == 'wholesale_sync' && isValidWholesaleSettings(incoming())));
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isBootstrappedAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "NordVolt — Saules Sistēmas, Baterijas un Enerģijas Parki",
+  "description": "Profesionāla saules paneļu un saules power banku tirdzniecība ar 3–7 dienu piegādi no Eiropas bāzes, pilna cikla saules sistēmu un balansēšanas bateriju uzstādīšana, kā arī dokumentācijas sakārtošana.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

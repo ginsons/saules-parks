@@ -1,0 +1,409 @@
+{
+  "entities": {
+    "Application": {
+      "title": "Application",
+      "description": "Client solar, BESS, or installation project intake submission.",
+      "type": "object",
+      "properties": {
+        "refNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackId": {
+          "type": "string",
+          "enum": [
+            "private-solar",
+            "off-grid",
+            "powerbank-install",
+            "commercial-solar",
+            "bess-balancing",
+            "solar-park",
+            "hardware-delivery"
+          ]
+        },
+        "trackTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "scopes": {
+          "type": "array",
+          "description": "Selected service and documentation scope labels"
+        },
+        "clientType": {
+          "type": "string",
+          "enum": ["private", "business"]
+        },
+        "gridCapacity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "mountType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "hasTechConditions": {
+          "type": "string",
+          "enum": ["no", "yes", "unsure"]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_review", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "refNumber",
+        "trackId",
+        "trackTitle",
+        "scopes",
+        "clientType",
+        "gridCapacity",
+        "mountType",
+        "hasTechConditions",
+        "location",
+        "name",
+        "phone",
+        "email",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "E-commerce hardware order from EU warehouse.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "address": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 240
+        },
+        "postalCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["invoice", "card", "cod"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered line items"
+        },
+        "subtotalEur": {
+          "type": "number"
+        },
+        "shippingEur": {
+          "type": "number"
+        },
+        "totalEur": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "processing", "shipped", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "customerName",
+        "phone",
+        "email",
+        "address",
+        "paymentMethod",
+        "items",
+        "subtotalEur",
+        "shippingEur",
+        "totalEur",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreProduct": {
+      "title": "StoreProduct",
+      "description": "Solar hardware, mounting kit, power bank, or BESS product published to the storefront.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["panels", "inverters", "mounting", "powerbanks", "batteries", "kits"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "manufacturer": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "wholesalePriceEur": {
+          "type": "number"
+        },
+        "markupPercent": {
+          "type": "number"
+        },
+        "priceEur": {
+          "type": "number"
+        },
+        "unitLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "deliveryDays": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "powerSpec": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "warranty": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "shortDesc": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 400
+        },
+        "fullDesc": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 2000
+        },
+        "specs": {
+          "type": "array",
+          "description": "Key-value technical specification pairs"
+        },
+        "imageKey": {
+          "type": "string",
+          "enum": ["panel", "inverter", "mounting", "powerbank", "bess", "residential_kit", "commercial_kit"]
+        },
+        "stockNote": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "stockQty": {
+          "type": "number"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "categoryLabel",
+        "wholesalePriceEur",
+        "markupPercent",
+        "priceEur",
+        "unitLabel",
+        "deliveryDays",
+        "powerSpec",
+        "warranty",
+        "shortDesc",
+        "fullDesc",
+        "specs",
+        "imageKey",
+        "stockNote",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin UID record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Storefront visibility and private wholesale feed sync settings.",
+      "type": "object",
+      "properties": {
+        "hideDemoCatalog": {
+          "type": "boolean"
+        },
+        "feedUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "feedFormat": {
+          "type": "string",
+          "enum": ["auto", "csv", "json", "xml"]
+        },
+        "markupPercent": {
+          "type": "number"
+        },
+        "authHeaderName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "lastSyncAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastSyncedCount": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/applications/{applicationId}": {
+      "schema": {
+        "$ref": "#/entities/Application"
+      },
+      "description": "Publicly submittable client intake applications, readable and manageable only by verified admins."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Publicly submittable EU warehouse store orders, readable and manageable only by verified admins."
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/StoreProduct"
+      },
+      "description": "Published store catalog products synced from EU wholesale feeds or agent and managed by verified admins."
+    },
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/StoreSettings"
+      },
+      "description": "Public storefront display settings ('public') and admin-only wholesale feed sync settings ('wholesale_sync')."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Admin accounts registry (read-only for admins)."
+    }
+  }
+}
