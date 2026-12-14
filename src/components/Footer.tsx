@@ -57,8 +57,7 @@ export function Footer({ onOpenAdmin }: FooterProps) {
             <h3 className="text-xs font-semibold text-white mb-3">Inženieru birojs</h3>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>Rīga, Gustava Zemgala gatve 74, LV-1039</li>
-              <li className="font-mono tabular-nums text-slate-300">+371 20 000 000</li>
-              <li>info@nordvolt.lv</li>
+              <li>info@clipagentstudio.eu</li>
               <li>Piegāde no ES noliktavas: 3–7 darba dienas</li>
             </ul>
           </div>
